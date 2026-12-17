@@ -1,0 +1,36 @@
+# Rebuilds the tool list on the org profile page from every repo tagged
+# with the "tool" topic: its app.json and its latest release.
+name: Catalog
+
+on:
+  schedule:
+    - cron: "15 5 * * *"
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [scripts/build_catalog.py, .github/workflows/catalog.yml]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: catalog
+  cancel-in-progress: true
+
+jobs:
+  catalog:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Build catalog
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ShowReadyTools: ${{ github.repository_owner }}
+        run: python3 scripts/build_catalog.py profile/README.md
+      - name: Commit if changed
+        run: |
+          if git diff --quiet; then echo "No changes"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Update tool catalog"
+          git push
