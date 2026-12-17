@@ -21,6 +21,6 @@ Download a build from each tool's **Releases** page, or improve it and send a pu
 
 ## Contributing
 
-- **Improve a tool:** fork it, change it, open a PR. Each tool's maintainer reviews; once approved and green it merges by itself.
+- **Improve a tool:** fork it, change it, open a PR. An AI reviewer summarizes every PR in plain English; the tool's maintainer presses Merge.
 - **Add your own tool:** read [ADDING-AN-APP.md](https://github.com/ShowReadyTools/.github/blob/main/ADDING-AN-APP.md).
 - **Rules:** [CONTRIBUTING.md](https://github.com/ShowReadyTools/.github/blob/main/CONTRIBUTING.md). Short version: source only, no binaries, no secrets, everything through PRs.
