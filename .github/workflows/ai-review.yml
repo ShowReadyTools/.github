@@ -113,6 +113,8 @@ jobs:
             echo "outcome=nosecret" >> "$GITHUB_OUTPUT"; exit 0
           fi
           npm install -g --silent @anthropic-ai/claude-code@^2 >/dev/null 2>&1
+          # A token pasted from a wrapped terminal line often carries spaces or line breaks.
+          export CLAUDE_CODE_OAUTH_TOKEN="$(printf '%s' "$CLAUDE_CODE_OAUTH_TOKEN" | tr -d '[:space:]')"
           title=$(jq -r .title "$GITHUB_WORKSPACE/pr.json")
 
           cat > prompt.txt <<'PROMPT'
