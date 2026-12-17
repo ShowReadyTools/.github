@@ -185,7 +185,9 @@ jobs:
             fi
           fi
           echo "Claude did not return a review:"; tail -c 2000 ../err.txt || true; jq -r '.result? // empty' ../out.json 2>/dev/null | tail -c 2000 || true
-          echo "outcome=error" >> "$GITHUB_OUTPUT"
+          if grep -qiE '401|authenticat|invalid.*token|token.*(invalid|expired)' ../err.txt ../out.json 2>/dev/null; then
+            echo "outcome=autherror" >> "$GITHUB_OUTPUT"
+          else echo "outcome=error" >> "$GITHUB_OUTPUT"; fi
 
       - name: Post the review and set the check
         if: steps.pr.outputs.found == 'true'
@@ -219,6 +221,10 @@ jobs:
             state=error; desc="AI reviewer not set up (CLAUDE_CODE_OAUTH_TOKEN missing)"
             body="### AI review: not set up yet
           The org secret \`CLAUDE_CODE_OAUTH_TOKEN\` is missing, so nothing was reviewed. $bypass"
+          elif [ "$OUTCOME" = "autherror" ]; then
+            state=error; desc="AI reviewer's token was rejected: the org owner must renew it"
+            body="### AI review: couldn't sign in
+          The reviewer's Claude token was rejected (wrong or expired). The org owner runs \`claude setup-token\` and updates the org secret \`CLAUDE_CODE_OAUTH_TOKEN\`, then presses **Re-run** on [the review run]($RUN_URL)."
           elif [ "$OUTCOME" != "ok" ]; then
             state=error; desc="AI review couldn't run: re-run it from the Actions tab"
             body="### AI review: couldn't run
